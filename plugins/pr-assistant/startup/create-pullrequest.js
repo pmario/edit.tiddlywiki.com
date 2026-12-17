@@ -76,7 +76,8 @@ const createPR = async function() {
 			repo = $tw.wiki.getTiddlerText(REPO_TITLE);
 		updateStatus(`Creating submission...`,{status:"inprogress"});
 
-		pullrequest.deletedFiles.forEach(file => pullrequest.files[file] = $tw.cprDELETEFILE);
+		// A renamed tiddler can keep its file name, then the new content must win over the delete
+		pullrequest.deletedFiles.filter(file => !(file in pullrequest.files)).forEach(file => pullrequest.files[file] = $tw.cprDELETEFILE);
 
 		const pr = await octokit.createPullRequest({
 			//owner of target repo to create PR against

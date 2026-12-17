@@ -17,26 +17,27 @@ title: $:/plugins/sq/contribute/createPullRequestActions
 <$list filter="[<CONTRIBUTION_FORM_STATE>get[text]enlist-input[]is[tiddler]]">
 	<$wikify name="data" text={{$:/core/templates/tid-tiddler}}>
 		<$let
-			path={{{ [[$:/config/OriginalTiddlerPaths]getindex<currentTiddler>trim:start[../node_modules/tiddlywiki/editions/tw5.com/tiddlers/]!prefix[..]resolvepath[editions/tw5.com/tiddlers]]
-				:else[[$:/config/OriginalTiddlerPaths]getindex<currentTiddler>removeprefix[../node_modules/tiddlywiki]!is[blank]]
-				:else[[$:/config/OriginalTiddlerPaths]getindex<currentTiddler>resolvepath[editions/tw5.com/tiddlers]] }}}
+			path=<<pr.path>>
+			oldPath=<<pr.old.path>>
 		>
 			<$action-sendmessage $message="tm-pr-add" path=<<path>> data=<<data>>/>
+			<$list filter="[<oldPath>!is[blank]!match<path>]" variable="null">
+				<$action-sendmessage $message="tm-pr-add" path=<<oldPath>> delete="yes"/>
+			</$list>
 		</$let>
 	</$wikify>
 </$list>
 <$list filter="[<CONTRIBUTION_FORM_STATE>get[deletedTiddlers]enlist-input[]]">
-	<$let
-		path={{{ [[$:/config/OriginalTiddlerPaths]getindex<currentTiddler>trim:start[../node_modules/tiddlywiki/editions/tw5.com/tiddlers/]] }}}
-		fullPath=`editions/tw5.com/tiddlers/$(path)$`
-	>
-		<$action-sendmessage $message="tm-pr-add" path=<<fullPath>> delete="yes"/>
-	</$let>
+	<$action-sendmessage $message="tm-pr-add" path=<<pr.old.path>> delete="yes"/>
+	<!-- A path that does not exist is skipped when the pull request is created -->
+	<$list filter="[<pr.old.path>!is[blank]!suffix[.tid]addsuffix[.meta]]" variable="metaPath">
+		<$action-sendmessage $message="tm-pr-add" path=<<metaPath>> delete="yes"/>
+	</$list>
 </$list>
 <$let pr-body-signature=`
 
 ---
-<small>Submitted using ${ [{$:/info/url/full}] }$.</small>`
+<sub>Submitted using ${ [{$:/info/url/full}] }$.</sub>`
 >
 	<$action-log/>
 	<$action-sendmessage

@@ -24,7 +24,7 @@ $(signature)$`
 		pr-body=`Signing CLA
 
 ---
-<small>Submitted using ${ [{$:/info/url/full}] }$.</small>`
+<sub>Submitted using ${ [{$:/info/url/full}] }$.</sub>`
 	/>
 </$let>
 \end

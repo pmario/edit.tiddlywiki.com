@@ -1,11 +1,11 @@
 tags: $:/tags/contribute/change-actions
 title: $:/plugins/sq/contribute/autotrack-actions
 
-\import [[$:/plugins/sq/contribute/variables]]
+\import [[$:/plugins/sq/contribute/variables]] [[$:/plugins/sq/contribute/paths]]
 
 <$list filter="[{$:/config/contribute/trackChanges}match[yes]]" variable="null">
 	<$list filter="[enlist<deletedTiddlers>!is[draft]!is[system]!prefix[Draft of]]">
-		<$list filter="[[$:/config/OriginalTiddlerPaths]getindex<currentTiddler>]" variable="null">
+		<$list filter="[<pr.old.path>!is[blank]!suffix[.multids]]" variable="null">
 			<$action-listops $tiddler=<<CONTRIBUTION_FORM_STATE>> $field="deletedTiddlers" $subfilter={{{ [<currentTiddler>format:titlelist[]] }}}/>
 		</$list>
 		<$action-listops $tiddler=<<CONTRIBUTION_FORM_STATE>> $field="text" $subfilter={{{ [<currentTiddler>format:titlelist[]addprefix[-]] }}}/>

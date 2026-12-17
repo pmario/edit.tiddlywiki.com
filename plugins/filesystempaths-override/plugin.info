@@ -1,0 +1,8 @@
+{
+	"title": "$:/plugins/tw/filesystempaths-override",
+	"name": "FileSystemPaths overrides",
+	"description": "Settings of the FileSystemPaths plugin",
+	"list": "readme",
+	"plugin-priority": "2",
+	"version": "1.0.0"
+}

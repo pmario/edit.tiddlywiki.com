@@ -1,6 +1,6 @@
 title: Submit documentation updates
 
-\import [[$:/plugins/sq/contribute/variables]] [[$:/plugins/sq/contribute/createPullRequestActions]]
+\import [[$:/plugins/sq/contribute/variables]] [[$:/plugins/sq/contribute/paths]] [[$:/plugins/sq/contribute/createPullRequestActions]]
 
 \define inputActions()
 <$action-deletetiddler $tiddler=<<CONTRIBUTION_MAKEPR_STATE>>/>
@@ -14,8 +14,14 @@ title: Submit documentation updates
 [get[text]!is[blank]enlist-input[]is[tiddler]] [has[deletedTiddlers]]
 \end
 
-\function disabled()
+\function form.state()
 [<CONTRIBUTION_FORM_STATE>has[pr-title]has[pr-body]has.payload[]] :then[<CONTRIBUTION_MAKEPR_STATE>!status[inprogress]then[no]else[yes]] :filter[<github.username>!is[blank]] :else[[yes]]
+\end
+
+\function problem.titles() [<CONTRIBUTION_FORM_STATE>get[text]enlist-input[]is[tiddler]] :filter[<pr.problem>!is[blank]]
+
+\function disabled()
+[problem.titles[]limit[1]then[yes]] :else[<form.state>]
 \end
 
 <div class="submission-form">
@@ -37,6 +43,9 @@ title: Submit documentation updates
 			@@color:red;Some specified tiddlers do not exist. @@
 			</$list>
 		</div>
+		<$list filter="[problem.titles[]]">
+			<div class="pr-problem">@@color:red;<$text text=<<currentTiddler>>/> cannot be submitted: <$text text=<<pr.problem>>/>@@</div>
+		</$list>
 		<$list filter="[<CONTRIBUTION_FORM_STATE>has[deletedTiddlers]]" variable="null">
 			<h3>Tiddlers that will be deleted:</h3>
 			{{$:/plugins/sq/contribute/ui/pr-deleted-tiddler-list}}

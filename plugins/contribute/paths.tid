@@ -1,0 +1,16 @@
+title: $:/plugins/sq/contribute/paths
+
+\function pr.old.path() [[$:/config/github-pr-assistant/files]getindex<currentTiddler>]
+
+<!-- Contributors name change note files themselves, so an existing one keeps its name -->
+\function pr.path() [<currentTiddler>prefix[$:/changenotes/]then<pr.old.path>!is[blank]] ~[<currentTiddler>tiddlerfilepath{$:/config/FileSystemPaths/Base}]
+
+<!-- The path's folder and all its parent folders -->
+\function pr.folders(path) [<path>split[/]butlast[]count[]] :map:flat[range<currentTiddler>] :map:flat[<path>split[/]first<currentTiddler>join[/]]
+
+<!-- Looks the folders up in a list, because tiddlerfilepath:conflict[] computes the path of every tiddler again after each key press -->
+\function pr.folder.known() [<currentTiddler>lowercase[]] :map[[$:/config/github-pr-assistant/folders]getindex<currentTiddler>]
+\function pr.problem.case() [pr.folders<pr.path>] :filter[<pr.folder.known>!is[blank]!match<currentTiddler>] :map[<pr.folder.known>] :and[first[]addprefix[its folder differs only in letter case from ]]
+\function pr.problem.shared() [<pr.old.path>suffix[.multids]addprefix[it shares the file ]]
+\function pr.problem.type() [<pr.path>!suffix[.tid]addprefix[it is not stored as a .tid file: ]]
+\function pr.problem() [<pr.problem.shared>!is[blank]] ~[<pr.problem.type>!is[blank]] ~[<pr.problem.case>!is[blank]]
