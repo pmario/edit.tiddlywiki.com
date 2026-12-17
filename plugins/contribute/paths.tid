@@ -12,5 +12,7 @@ title: $:/plugins/sq/contribute/paths
 \function pr.folder.known() [<currentTiddler>lowercase[]] :map[[$:/config/github-pr-assistant/folders]getindex<currentTiddler>]
 \function pr.problem.case() [pr.folders<pr.path>] :filter[<pr.folder.known>!is[blank]!match<currentTiddler>] :map[<pr.folder.known>] :and[first[]addprefix[its folder differs only in letter case from ]]
 \function pr.problem.shared() [<pr.old.path>suffix[.multids]addprefix[it shares the file ]]
-\function pr.problem.type() [<pr.path>!suffix[.tid]addprefix[it is not stored as a .tid file: ]]
-\function pr.problem() [<pr.problem.shared>!is[blank]] ~[<pr.problem.type>!is[blank]] ~[<pr.problem.case>!is[blank]]
+<!-- The build replaces the content of some tiddlers with a link, so an edit here would overwrite the file with nothing -->
+\function pr.problem.external() [<currentTiddler>tag[external-text]has[_canonical_uri]then[its text is not in this wiki]]
+\function pr.problem.type() [<pr.old.path>!is[blank]!suffix[.tid]] ~[<pr.path>!suffix[.tid]] +[addprefix[it is not stored as a .tid file: ]]
+\function pr.problem() [<pr.problem.shared>!is[blank]] ~[<pr.problem.external>!is[blank]] ~[<pr.problem.type>!is[blank]] ~[<pr.problem.case>!is[blank]]

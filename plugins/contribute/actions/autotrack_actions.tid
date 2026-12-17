@@ -4,13 +4,13 @@ title: $:/plugins/sq/contribute/autotrack-actions
 \import [[$:/plugins/sq/contribute/variables]] [[$:/plugins/sq/contribute/paths]]
 
 <$list filter="[{$:/config/contribute/trackChanges}match[yes]]" variable="null">
-	<$list filter="[enlist<deletedTiddlers>!is[draft]!is[system]!prefix[Draft of]]">
+	<$list filter="[enlist<deletedTiddlers>!is[draft]!is[system]!prefix[Draft of]] [enlist<deletedTiddlers>prefix[$:/changenotes/]]">
 		<$list filter="[<pr.old.path>!is[blank]!suffix[.multids]]" variable="null">
 			<$action-listops $tiddler=<<CONTRIBUTION_FORM_STATE>> $field="deletedTiddlers" $subfilter={{{ [<currentTiddler>format:titlelist[]] }}}/>
 		</$list>
 		<$action-listops $tiddler=<<CONTRIBUTION_FORM_STATE>> $field="text" $subfilter={{{ [<currentTiddler>format:titlelist[]addprefix[-]] }}}/>
 	</$list>
-	<$list filter="[enlist<modifiedTiddlers>!is[draft]!is[system]]" >
+	<$list filter="[enlist<modifiedTiddlers>!is[draft]!is[system]] [enlist<modifiedTiddlers>prefix[$:/changenotes/]]" >
 		<$action-listops $tiddler=<<CONTRIBUTION_FORM_STATE>> $field="text" $subfilter={{{ [<currentTiddler>format:titlelist[]] }}}/>
 		<$action-listops $tiddler=<<CONTRIBUTION_FORM_STATE>> $field="deletedTiddlers" $subfilter={{{ [<currentTiddler>format:titlelist[]addprefix[-]] }}}/>
 	</$list>
