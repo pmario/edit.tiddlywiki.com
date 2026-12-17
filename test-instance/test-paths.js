@@ -16,7 +16,7 @@ const fs = require("fs"),
 	// More than one page of 100 files
 	MANY = Array.from({length: 120},(_,index) => "Load Test " + index);
 
-// drag: add the tiddler to the form by hand, because system tiddlers are not tracked automatically
+// drag: add the tiddler to the form by hand, because only change notes are tracked among the system tiddlers
 // load: the files of a saved pull request, as GitHub lists them, that is loaded and submitted again
 const CASES = [
 	{name: "edit a tiddler", steps: [{title: "HelloThere"}],
@@ -35,8 +35,12 @@ const CASES = [
 		files: ["write " + T + "howtos/Adopt a Better Titles Policy.tid"], deletes: ["Adopt a Titles Policy"]},
 	{name: "rename a tiddler whose file name stays the same", steps: [{title: "What happened to the original TiddlyWiki:", fields: {tags: "HelloThere"}},{title: "What happened to the original TiddlyWiki?", remove: true}],
 		files: ["write " + T + "HelloThere/What happened to the original TiddlyWiki_.tid"]},
-	{name: "edit a change note with a free name", steps: [{title: "$:/changenotes/5.5.0/#10063", drag: true}],
+	{name: "edit a change note with a free name", steps: [{title: "$:/changenotes/5.5.0/#10063"}],
 		files: ["write " + T + "releasenotes/5.5.0/#10063.tid"]},
+	{name: "new change note", steps: [{title: "$:/changenotes/5.5.0/#99999", fields: {tags: "$:/tags/ChangeNote", "github-contributors": "pmario", description: "Test a new note"}}],
+		files: ["write " + T + "releasenotes/5.5.0/#99999-pmario-test-a-new-note.tid"]},
+	{name: "delete a change note", steps: [{title: "$:/changenotes/5.5.0/#10063", remove: true}],
+		deletes: ["$:/changenotes/5.5.0/#10063"]},
 	{name: "delete a .jpg image", steps: [{title: "Motovun Jack.jpg", remove: true}],
 		files: ["delete " + T + "images/Motovun Jack.jpg","delete " + T + "images/Motovun Jack.jpg.meta"]},
 	{name: "load a submission that moves a tiddler", load: [
@@ -57,6 +61,8 @@ const CASES = [
 	{name: "load a submission with 120 files", load: MANY.map((title) => ({status: "added", filename: T + "howtos/" + title + ".tid", text: "tags: Howto\ntitle: " + title + "\n\nnew"})),
 		files: MANY.map((title) => "write " + T + "howtos/" + title + ".tid")},
 	{name: "edit a .jpg image", steps: [{title: "Motovun Jack.jpg", drag: true}], problem: "not stored as a .tid file"},
+	{name: "edit an image that the build moved out of the page", steps: [{title: "Blurry Lawn.jpg"}], problem: "not stored as a .tid file"},
+	{name: "edit a text that the build moved out of the page", steps: [{title: "Alice in Wonderland"}], problem: "its text is not in this wiki"},
 	{name: "folder differs only in case", steps: [{title: "$:/config/navigation/foo", drag: true}], problem: "differs only in letter case"},
 	{name: "new folder differs only in case", steps: [{title: "PR Maker Test", fields: {tags: "hellothere"}}], problem: "differs only in letter case"},
 	{name: "new folder", steps: [{title: "PR Maker Test", fields: {tags: "[[PR Maker Test Folder]]"}}],
