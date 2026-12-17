@@ -25,6 +25,8 @@ const CASES = [
 		files: ["write community/people/PMario.tid"]},
 	{name: "new tiddler tagged Howto", steps: [{title: "My New Howto", fields: {tags: "Howto"}}],
 		files: ["write " + T + "howtos/My New Howto.tid"]},
+	{name: "two new community cards", steps: [{title: "@new1", fields: {tags: "Community/Person"}},{title: "@new2", fields: {tags: "Community/Person"}}],
+		files: ["write community/people/@new1.tid","write community/people/@new2.tid"]},
 	{name: "new widget example", steps: [{title: "MyWidget (Examples)", fields: {tags: "[[Widget Examples]]"}}],
 		files: ["write " + T + "widgets/examples/MyWidget (Examples).tid"]},
 	{name: "retag so that the file moves", steps: [{title: "tv-editor-type Variable", fields: {tags: "Widgets"}}],
