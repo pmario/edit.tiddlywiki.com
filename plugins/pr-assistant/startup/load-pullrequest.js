@@ -18,7 +18,8 @@ let stateTitle,
 
 const OCTOKIT_URL_TILE = "$:/config/github-pr-assistant/octokit/url",
 	REPO_OWNER_TITLE = "$:/config/github-pr-assistant/repo/owner",
-	REPO_TITLE = "$:/config/github-pr-assistant/repo";
+	REPO_TITLE = "$:/config/github-pr-assistant/repo",
+	FILES_TITLE = "$:/config/github-pr-assistant/files";
 
 const updateStatus = function(text,fields) {
 	$tw.wiki.addTiddler(new $tw.Tiddler({title: stateTitle, text: text},fields));
@@ -26,6 +27,7 @@ const updateStatus = function(text,fields) {
 
 function convertFilesToTiddlers(files) {
 	const deserializer = $tw.Wiki.tiddlerDeserializerModules["application/x-tiddler"];
+	const titles = [];
 	let hasError = false;
 	files.every((file) => {
 		let tiddlers;
@@ -38,7 +40,8 @@ function convertFilesToTiddlers(files) {
 						var tiddler = new $tw.Tiddler(tiddlerFields);
 						// Add the tiddlers to the store
 						$tw.wiki.addTiddler(tiddler);
-					}					
+						titles.push(title);
+					}
 				});
 			}
 			return true;
@@ -48,7 +51,16 @@ function convertFilesToTiddlers(files) {
 			return false;
 		}
 	});
-	return !hasError;
+	return hasError ? null : titles;
+};
+
+// An update rebuilds the PR from the base branch, so its deletes must be tracked again or they get lost
+function restoreDeletes(fileObjects,loadedTitles) {
+	const paths = fileObjects.filter(fob => ["removed","renamed"].includes(fob.status)).map(fob => fob.previous_filename || fob.filename),
+		listedFiles = $tw.wiki.getTiddlerData(FILES_TITLE,{}),
+		titles = Object.keys(listedFiles).filter(title => paths.includes(listedFiles[title]) && !loadedTitles.includes(title));
+	titles.forEach(title => $tw.wiki.deleteTiddler(title));
+	return titles;
 };
 
 function savePRMetadata(data) {
@@ -97,14 +109,23 @@ async function loadPR(pr_number) {
 
 	async function getFilesForPR(pr_number) {
 		updateStatus("Finding the changes for the PR...")
-		return await octokit.request(`GET /repos/${repoOwner}/${repo}/pulls/${pr_number}/files`, {
-			owner: repoOwner,
-			repo: repo,
-			pull_number: `${pr_number}`,
-			headers: {
-				'X-GitHub-Api-Version': '2022-11-28'
-			}
-		});
+		const perPage = 100,
+			files = [];
+		let response;
+		do {
+			response = await octokit.request(`GET /repos/${repoOwner}/${repo}/pulls/${pr_number}/files`, {
+				owner: repoOwner,
+				repo: repo,
+				pull_number: `${pr_number}`,
+				per_page: perPage,
+				page: files.length / perPage + 1,
+				headers: {
+					'X-GitHub-Api-Version': '2022-11-28'
+				}
+			});
+			files.push(...response.data);
+		} while(response.data.length === perPage);
+		return files;
 	};
 
 	const repoOwner = $tw.wiki.getTiddlerText(REPO_OWNER_TITLE),
@@ -138,18 +159,21 @@ async function loadPR(pr_number) {
 		Logger.log("PR exists");
 	
 		const fileObjects = await getFilesForPR(pr_number);
-		Logger.log(`got file info for ${fileObjects.data.length} files`);
+		Logger.log(`got file info for ${fileObjects.length} files`);
 	
 		let filePromises = [];
-		fileObjects.data.forEach(async function (fob) {
+		fileObjects.filter(fob => fob.status !== "removed").forEach(async function (fob) {
 			filePromises.push(getBlob(octokit,fob.sha));
 		});
 
 		let files = await Promise.all(filePromises)
 		Logger.log("Fetched all PR files");
 
-		let tiddlersCreated = convertFilesToTiddlers(files);
-		if(tiddlersCreated) {
+		let loadedTitles = convertFilesToTiddlers(files);
+		if(loadedTitles) {
+			// Change tracking ignores system tiddlers, so the form gets the titles from here
+			pr_metadata.text = $tw.utils.stringifyList(loadedTitles);
+			pr_metadata.deletedTiddlers = $tw.utils.stringifyList(restoreDeletes(fileObjects,loadedTitles));
 			savePRMetadata(pr_metadata);
 			updateStatus("The submission has been loaded. You can make further changes and submit them.",{status: "complete"});
 		}
