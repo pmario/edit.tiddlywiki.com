@@ -1,0 +1,8 @@
+{
+	"title": "$:/plugins/tw/pr-maker-test-instance",
+	"name": "PR Maker test instance",
+	"description": "Sends submissions to pmario/TiddlyWiki5",
+	"list": "readme",
+	"plugin-priority": "2",
+	"version": "1.0.0"
+}
