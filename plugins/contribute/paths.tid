@@ -2,8 +2,7 @@ title: $:/plugins/sq/contribute/paths
 
 \function pr.old.path() [[$:/config/github-pr-assistant/files]getindex<currentTiddler>]
 
-<!-- Contributors name change note files themselves, so an existing one keeps its name -->
-\function pr.path() [<currentTiddler>prefix[$:/changenotes/]then<pr.old.path>!is[blank]] ~[<currentTiddler>tiddlerfilepath{$:/config/FileSystemPaths/Base}]
+\function pr.path() [<currentTiddler>tiddlerfilepath{$:/config/FileSystemPaths/Base}]
 
 <!-- The path's folder and all its parent folders -->
 \function pr.folders(path) [<path>split[/]butlast[]count[]] :map:flat[range<currentTiddler>] :map:flat[<path>split[/]first<currentTiddler>join[/]]
