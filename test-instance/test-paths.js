@@ -38,7 +38,7 @@ const CASES = [
 	{name: "rename a tiddler whose file name stays the same", steps: [{title: "What happened to the original TiddlyWiki:", fields: {tags: "HelloThere"}},{title: "What happened to the original TiddlyWiki?", remove: true}],
 		files: ["write " + T + "HelloThere/What happened to the original TiddlyWiki_.tid"]},
 	{name: "edit a change note with a free name", steps: [{title: "$:/changenotes/5.5.0/#10063"}],
-		files: ["write " + T + "releasenotes/5.5.0/#10063.tid"]},
+		files: ["write " + T + "releasenotes/5.5.0/#10063-cdruan-add-wikitext-syntax-highlighting-to.tid","delete " + T + "releasenotes/5.5.0/#10063.tid"]},
 	{name: "new change note", steps: [{title: "$:/changenotes/5.5.0/#99999", fields: {tags: "$:/tags/ChangeNote", "github-contributors": "pmario", description: "Test a new note"}}],
 		files: ["write " + T + "releasenotes/5.5.0/#99999-pmario-test-a-new-note.tid"]},
 	{name: "delete a change note", steps: [{title: "$:/changenotes/5.5.0/#10063", remove: true}],
@@ -57,7 +57,7 @@ const CASES = [
 		{status: "removed", filename: T + "howtos/Attribute Selectors.tid", text: "tags: Howto\ntitle: Attribute Selectors\n\nold"}
 	], files: ["write " + T + "HelloThere/HelloThere.tid","delete " + T + "howtos/Attribute Selectors.tid"]},
 	{name: "load a submission with change notes", load: [
-		{status: "modified", filename: T + "releasenotes/5.5.0/#10002-pmario-modals-honour-the-tiddler-opening.tid", text: "tags: $:/tags/ChangeNote\ntitle: $:/changenotes/5.5.0/#10002\n\nnew"},
+		{status: "modified", filename: T + "releasenotes/5.5.0/#10002-pmario-modals-honour-the-tiddler-opening.tid", text: "description: Modals honour the tiddler opening and relink settings\ngithub-contributors: pmario\ntags: $:/tags/ChangeNote\ntitle: $:/changenotes/5.5.0/#10002\n\nnew"},
 		{status: "removed", filename: T + "releasenotes/5.5.0/#10003-DesignThinkerer-fix-race-condition-in-plugin.tid", text: "tags: $:/tags/ChangeNote\ntitle: $:/changenotes/5.5.0/#10003\n\nold"}
 	], files: ["write " + T + "releasenotes/5.5.0/#10002-pmario-modals-honour-the-tiddler-opening.tid","delete " + T + "releasenotes/5.5.0/#10003-DesignThinkerer-fix-race-condition-in-plugin.tid"]},
 	{name: "load a submission with 120 files", load: MANY.map((title) => ({status: "added", filename: T + "howtos/" + title + ".tid", text: "tags: Howto\ntitle: " + title + "\n\nnew"})),
